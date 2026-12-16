@@ -1,6 +1,4 @@
 # English originals are replaced by Chinese builds before they are committed
-patho/files/review-guides/*.pdf
-hf/files/review-guides/*.pdf
 patho/files/slides/
 patho/files/docs/*
 !patho/files/docs/study-guide.pdf
