@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="noindex, nofollow, noarchive" name="robots"/>
+<title>文档查看器 · 病理生理学学习中心</title>
+<meta content="自托管病理生理学学习中心：讲义、练习测验、视频以及考试复习资料。" name="description"/>
+<link href="../favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&amp;display=swap" rel="stylesheet"/>
+<link href="../css/styles.css" rel="stylesheet"/>
+<script>window.DOC_CATALOG = [{"slug": "concept-map", "title": "Concept Map", "hasDocx": true}, {"slug": "study-guide", "title": "Pathophysiology Study Guide", "hasDocx": false}, {"slug": "final-exam-review-questions", "title": "Final Exam Review Questions", "hasDocx": true}, {"slug": "final-exam-review-answer-key", "title": "Final Exam Review Answer Key", "hasDocx": true}, {"slug": "final-exam-practice-2-questions", "title": "Final Exam Practice 2 Questions", "hasDocx": true}, {"slug": "final-exam-practice-2-answer-key", "title": "Final Exam Practice 2 Answer Key", "hasDocx": true}];</script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<a class="skip-link" href="#main">直接进入内容部分</a>
+<header class="site-header">
+<div class="header-inner">
+<a class="brand" href="../index.html">
+<span class="brand-mark">PH</span>
+<span class="brand-text">
+<strong data-site-title="">病理生理学学习中心</strong>
+<span class="byline" data-owner="" hidden=""></span>
+</span>
+</a>
+<button aria-controls="site-nav" aria-expanded="false" class="nav-toggle" type="button">菜单</button>
+<nav class="nav" id="site-nav">
+<a data-nav="home" href="../index.html">家</a>
+<a data-nav="powerpoints" href="../powerpoints/index.html">PowerPoint演示文稿</a>
+<a data-nav="practice" href="../practice/index.html">练习测试</a>
+<a data-nav="docs" href="../docs/index.html">研究文档</a>
+<a data-nav="guides" href="../review-guides/index.html">复习指南</a>
+<a data-nav="downloads" href="../downloads/index.html">下载量</a>
+<a data-nav="maps" href="../concept-maps/index.html">概念图</a>
+<a data-nav="videos" href="../videos/index.html">视频与链接</a>
+</nav>
+</div>
+</header>
+<div class="viewer-shell" id="main">
+<aside class="viewer-side">
+<h1>研究文档</h1>
+<p>选择一份文档</p>
+<div id="doc-list"></div>
+</aside>
+<div class="viewer-main">
+<div class="viewer-toolbar">
+<strong id="doc-title">文档 PDF</strong>
+<a class="btn secondary" href="#" id="dl-pdf">下载 PDF文件</a>
+<a class="btn ghost" hidden="" href="#" id="dl-docx">下载 DOCX</a>
+</div>
+<object class="viewer-frame" data="about:blank" id="doc-object" type="application/pdf">
+<iframe class="viewer-frame" id="doc-iframe" src="about:blank" title="文档 PDF"></iframe>
+</object>
+</div>
+</div>
+<script src="../js/config.js"></script>
+<script src="../js/common.js"></script>
+<script>
+    (function () {
+      var slug = new URLSearchParams(location.search).get("doc") || window.DOC_CATALOG[0].slug;
+      var list = document.getElementById("doc-list");
+      window.DOC_CATALOG.forEach(function (d) {
+        var a = document.createElement("a");
+        a.className = "side-link" + (d.slug === slug ? " is-active" : "");
+        a.href = "view.html?doc=" + encodeURIComponent(d.slug);
+        a.textContent = d.title;
+        list.appendChild(a);
+      });
+      var doc = window.DOC_CATALOG.find(function (d) { return d.slug === slug; });
+      if (!doc) { document.getElementById("doc-title").textContent = "Document not found"; return; }
+      var pdf = "../files/docs/" + doc.slug + ".pdf";
+      document.getElementById("doc-title").textContent = doc.title;
+      document.title = doc.title + " · Pathophysiology Study Hub";
+      document.getElementById("dl-pdf").href = pdf;
+      document.getElementById("dl-pdf").setAttribute("download", "");
+      document.getElementById("doc-object").setAttribute("data", pdf);
+      document.getElementById("doc-iframe").src = pdf;
+      var dx = document.getElementById("dl-docx");
+      if (doc.hasDocx) {
+        dx.hidden = false;
+        dx.href = "../files/docs/" + doc.slug + ".docx";
+        dx.setAttribute("download", "");
+      }
+    })();
+  </script>
+</body></html>
