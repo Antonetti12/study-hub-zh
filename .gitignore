@@ -1,4 +1,1 @@
 # English originals are replaced by Chinese builds before they are committed
-patho/files/slides/
-patho/files/docs/*
-!patho/files/docs/study-guide.pdf
