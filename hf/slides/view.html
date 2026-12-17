@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>课件查看器 · 护理学基础学习中心</title>
+  <meta name="description" content="护理学基础学习中心：章节复习指南与下载。">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <script>window.DECK_CATALOG = [{"slug": "chapter-01", "title": "第1章：护理专业介绍与职业培养", "n": 1, "week": 1}, {"slug": "chapter-02", "title": "第2章：理论、研究与循证实践", "n": 2, "week": 1}, {"slug": "chapter-03", "title": "第3章：健康、健康状况与健康差异", "n": 3, "week": 1}, {"slug": "chapter-04", "title": "第4章：个人、家庭、社区及环境的健康", "n": 4, "week": 1}, {"slug": "chapter-05", "title": "第5章：文化尊重的护理", "n": 5, "week": 1}, {"slug": "chapter-06", "title": "第6章：价值观、伦理学与患者权益维护", "n": 6, "week": 2}, {"slug": "chapter-07", "title": "第7章：护理实践的法律层面", "n": 7, "week": 2}, {"slug": "chapter-11", "title": "第11章：医疗保健服务体系", "n": 11, "week": 2}, {"slug": "chapter-12", "title": "第12章：跨专业协作性实践与不同环境下的护理协调", "n": 12, "week": 3}, {"slug": "chapter-26", "title": "第26章：生命体征", "n": 26, "week": 3}, {"slug": "chapter-28", "title": "第28章：安全、安保与应急准备", "n": 28, "week": 3}, {"slug": "chapter-32", "title": "第32章：个人卫生", "n": 32, "week": 3}, {"slug": "chapter-25", "title": "第25章：无菌操作和感染控制", "n": 25, "week": 3}, {"slug": "chapter-33", "title": "第33章：皮肤完整性与伤口护理", "n": 33, "week": 4}, {"slug": "chapter-36", "title": "第36章：舒适护理与疼痛管理", "n": 36, "week": 4}, {"slug": "chapter-29", "title": "第29章：补充与整合健康", "n": 29, "week": 4}, {"slug": "chapter-37", "title": "第37章：营养学", "n": 37, "week": 4}, {"slug": "chapter-34", "title": "第34章：活动", "n": 34, "week": 5}, {"slug": "chapter-35", "title": "第35章：休息与睡眠", "n": 35, "week": 5}, {"slug": "chapter-38", "title": "第38章：尿液排泄", "n": 38, "week": 5}, {"slug": "chapter-39", "title": "第39章：肠道排泄", "n": 39, "week": 5}];</script>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">直接进入内容部分</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">HF</span>
+        <span class="brand-text">
+          <strong data-site-title>护理学基础学习中心</strong>
+          <span class="byline" data-owner hidden></span>
+        </span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">菜单</button>
+      <nav class="nav" id="site-nav">
+        <a href="../index.html" data-nav="home">家</a>
+        <a href="../review-guides/index.html" data-nav="guides">复习指南</a>
+        <a href="index.html" data-nav="slides" aria-current="page">课件 PPT</a>
+        <a href="../practice-tests/index.html" data-nav="practice">练习测试</a>
+        <a href="../nanda/index.html" data-nav="nanda">NANDA/NOC/NIC</a>
+        <a href="../downloads/index.html" data-nav="downloads">下载量</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="viewer-shell" id="main">
+    <aside class="viewer-side">
+      <h1>课堂课件</h1>
+      <p>选择章节</p>
+      <div id="deck-list"></div>
+    </aside>
+    <div class="viewer-main">
+      <div class="viewer-toolbar">
+        <strong id="deck-title">课件 PDF</strong>
+        <a class="btn secondary" id="dl-pdf" href="#">下载 PDF</a>
+        <a class="btn" id="dl-pptx" href="#">下载 PPTX</a>
+      </div>
+      <object id="deck-object" class="viewer-frame" type="application/pdf" data="about:blank">
+        <iframe id="deck-iframe" class="viewer-frame" title="课件 PDF" src="about:blank"></iframe>
+        <p id="deck-fallback" style="padding:16px">此浏览器无法显示 PDF。请使用上方的下载按钮。</p>
+      </object>
+    </div>
+  </div>
+  <script src="../js/config.js"></script>
+  <script src="../js/common.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var slug = params.get("deck") || (window.DECK_CATALOG[0] && window.DECK_CATALOG[0].slug);
+      var list = document.getElementById("deck-list");
+      var lastWeek = null;
+      window.DECK_CATALOG.forEach(function (d) {
+        if (d.week && d.week !== lastWeek) {
+          var h = document.createElement("div");
+          h.className = "side-week";
+          h.textContent = "第" + d.week + "周";
+          list.appendChild(h);
+          lastWeek = d.week;
+        }
+        var a = document.createElement("a");
+        a.className = "side-link" + (d.slug === slug ? " is-active" : "");
+        a.href = "view.html?deck=" + encodeURIComponent(d.slug);
+        a.textContent = d.title;
+        list.appendChild(a);
+      });
+      var deck = window.DECK_CATALOG.find(function (d) { return d.slug === slug; });
+      if (!deck) {
+        document.getElementById("deck-title").textContent = "未找到该课件";
+        return;
+      }
+      var pdf = "../files/slides/" + deck.slug + ".pdf";
+      var pptx = "../files/slides/" + deck.slug + ".pptx";
+      document.getElementById("deck-title").textContent = deck.title;
+      document.title = deck.title + " · 护理学基础学习中心";
+      document.getElementById("dl-pdf").href = pdf;
+      document.getElementById("dl-pdf").setAttribute("download", "");
+      document.getElementById("dl-pptx").href = pptx;
+      document.getElementById("dl-pptx").setAttribute("download", "");
+      document.getElementById("deck-object").setAttribute("data", pdf);
+      document.getElementById("deck-iframe").src = pdf;
+    })();
+  </script>
+</body></html>
