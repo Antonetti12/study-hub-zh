@@ -97,7 +97,7 @@
     var head = el("div", { class: "pt-qhead" });
     head.appendChild(el("span", { class: "pt-num", text: "题目 " + q.n }));
     if (q.type === "sata") head.appendChild(el("span", { class: "pt-tag", text: "多选题：选择所有正确答案" }));
-    if (q.type === "order") head.appendChild(el("span", { class: "pt-tag", text: "Ordering" }));
+    if (q.type === "order") head.appendChild(el("span", { class: "pt-tag", text: "排序题" }));
     if (q.src === "textbook") head.appendChild(el("span", { class: "pt-tag tb", text: "教材 NCLEX 题" }));
     if ((data.id === "exam1" || MOCK) && q.ch) head.appendChild(el("span", { class: "pt-tag ch", text: "第 " + q.ch + " 章" }));
     li.appendChild(head);
