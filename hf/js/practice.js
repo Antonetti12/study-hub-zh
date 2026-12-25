@@ -51,6 +51,7 @@
     hintPending: "点击“应用 / 重新抽题”，按新的题目数量开始一组新题。当前作答将被清空。",
     hintMock: "时间限制按每题 1.2 分钟（72 秒）计算：10 题 = 12 分钟，75 题 = 90 分钟，100 题 = 120 分钟。你仍可在下方调整时间。",
     qnum: function (i, n) { return "题目 " + i + " / " + n; },
+    maxPreset: function (n) { return "全部 · " + n + " 题"; },
     mockIntro: function (n) {
       var mid = data.id === "midterm-mock", nch = data.chapters.length;
       return "每次开始都会从共 " + data.questions.length + " 道题的完整" + (mid ? "累积" : "") + "题库中随机抽取 " + n + " 道题，覆盖" + (mid ? "第 1–5 周的全部 " + nch + " 章" : "考试 1 的全部 " + nch + " 章") + "。计时到 0:00 时测试会自动提交。";
@@ -58,11 +59,12 @@
   };
 
   /* ---------------- Question-count slider (Exam 1 / Midterm practice tests and timed mocks) ---------------- */
-  var COUNT_ON = /^(exam1|midterm)(-mock)?$/.test(data.id || "");
-  var COUNT_MIN = 10;
-  var COUNT_MAX = COUNT_ON ? Math.max(COUNT_MIN, Math.min(100, data.questions.length)) : 100;
+  var WEEKLY = /^week\d+-quiz$/.test(data.id || "");        // weekly quizzes: random draw, slider 10..pool
+  var COUNT_ON = WEEKLY || /^(exam1|midterm)(-mock)?$/.test(data.id || "");
+  var COUNT_MIN = WEEKLY ? Math.min(10, data.questions.length) : 10;
+  var COUNT_MAX = WEEKLY ? Math.max(COUNT_MIN, data.questions.length) : (COUNT_ON ? Math.max(COUNT_MIN, Math.min(100, data.questions.length)) : 100);
   var FULL = MOCK ? [] : data.questions.slice();          // untimed: the complete question set
-  var DEFAULT_N = MOCK ? data.count : (COUNT_ON ? Math.min(FULL.length, COUNT_MAX) : 0);
+  var DEFAULT_N = MOCK ? data.count : (WEEKLY ? Math.max(COUNT_MIN, Math.min(data.count || 15, COUNT_MAX)) : (COUNT_ON ? Math.min(FULL.length, COUNT_MAX) : 0));
   var activeN = DEFAULT_N;                                  // questions in the current set
   var sliderN = DEFAULT_N;                                  // value shown on the slider
   var mockCount = MOCK ? data.count : 0;                    // timed mock: questions drawn on start
@@ -82,10 +84,11 @@
     var range = el("input", { type: "range", id: "pt-count-range", min: String(COUNT_MIN), max: String(COUNT_MAX), step: "1", value: String(sliderN) });
     var scale = el("div", { class: "pt-count-scale", "aria-hidden": "true" }, [el("span", { text: String(COUNT_MIN) }), el("span", { text: String(COUNT_MAX) })]);
     var presets = el("div", { class: "pt-count-presets" });
-    var vals = [10, 25, 50, 75, 100].filter(function (v) { return v >= COUNT_MIN && v <= COUNT_MAX; });
-    if (vals.indexOf(DEFAULT_N) === -1) { vals.push(DEFAULT_N); vals.sort(function (a, b) { return a - b; }); }
+    var vals = (WEEKLY ? [10, 15, 25] : [10, 25, 50, 75, 100]).filter(function (v) { return v >= COUNT_MIN && v <= COUNT_MAX; });
+    if (!WEEKLY && vals.indexOf(DEFAULT_N) === -1) { vals.push(DEFAULT_N); vals.sort(function (a, b) { return a - b; }); }
+    if (WEEKLY && vals.indexOf(COUNT_MAX) === -1) vals.push(COUNT_MAX);
     vals.forEach(function (v) {
-      var b = el("button", { type: "button", class: "pt-count-preset", "data-n": String(v), text: CT.unit(v) });
+      var b = el("button", { type: "button", class: "pt-count-preset", "data-n": String(v), text: WEEKLY && v === COUNT_MAX ? CT.maxPreset(v) : CT.unit(v) });
       b.addEventListener("click", function () { sliderN = v; range.value = String(v); onSliderCommit(mock); });
       presets.appendChild(b);
     });
@@ -273,7 +276,7 @@
     if (q.type === "sata") head.appendChild(el("span", { class: "pt-tag", text: "多选题：选择所有正确答案" }));
     if (q.type === "order") head.appendChild(el("span", { class: "pt-tag", text: "排序题" }));
     if (q.src === "textbook") head.appendChild(el("span", { class: "pt-tag tb", text: "教材 NCLEX 题" }));
-    if ((data.id === "exam1" || MOCK) && q.ch) head.appendChild(el("span", { class: "pt-tag ch", text: "第 " + q.ch + " 章" }));
+    if ((data.id === "exam1" || WEEKLY || MOCK) && q.ch) head.appendChild(el("span", { class: "pt-tag ch", text: "第 " + q.ch + " 章" }));
     li.appendChild(head);
     li.appendChild(el("p", { class: "pt-stem", text: q.stem }));
     if (q.subs && q.subs.length) {
@@ -429,7 +432,7 @@
     fb.appendChild(el("p", { class: "pt-why", html: "<strong>解析：</strong> " + q.why }));
     if (q.note) fb.appendChild(el("p", { class: "pt-note", html: "<strong>核对教材：</strong> " }, [el("span", { text: q.note })]));
     var meta = [];
-    if (q.chTitle && (data.id === "exam1" || MOCK)) meta.push("第 " + q.ch + " 章：" + q.chTitle);
+    if (q.chTitle && (data.id === "exam1" || WEEKLY || MOCK)) meta.push("第 " + q.ch + " 章：" + q.chTitle);
     if (q.topic) meta.push("复习章节：" + q.topic);
     if (meta.length) fb.appendChild(el("p", { class: "pt-meta", text: meta.join(" · ") }));
   }
@@ -685,5 +688,6 @@
     pool: MOCK ? data.questions : null,
     remaining: function () { return MOCK && deadline ? remainingSec() : null; }
   };
+  if (WEEKLY && !MOCK) Q = pickSubset(DEFAULT_N, true).map(function (q) { return clone(q); });   // weekly: start with a random draw
   reset();
 })();
